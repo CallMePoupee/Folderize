@@ -1,0 +1,3 @@
+*.log
+selftest-*.txt
+MoveToNamedFolder-locked.dll

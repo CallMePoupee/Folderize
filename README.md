@@ -17,17 +17,17 @@ The context-menu command is a classic shell extension. On Windows 11 it appears 
 
 Download [Folderize 1.2.0](https://github.com/CallMePoupee/Folderize/releases/tag/v1.2.0) and extract `Folderize-1.2.0-windows-x64.zip`.
 
-Run `Installer.bat`. It copies Folderize into `%LOCALAPPDATA%\MoveToNamedFolder` and opens the install window. You can also copy those files there yourself and run:
+Run `Installer.bat`. It copies Folderize into `%LOCALAPPDATA%\Folderize` and opens the install window. You can also copy those files there yourself and run:
 
 ```bat
-Folderize.exe --install --dll "%LOCALAPPDATA%\MoveToNamedFolder\MoveToNamedFolder.dll"
+Folderize.exe --install --dll "%LOCALAPPDATA%\Folderize\Folderize.dll"
 ```
 
 Add `--quiet` to install without opening the window.
 
 Installation registers four things for the current user:
 
-- the context-menu handler on `HKEY_CURRENT_USER\Software\Classes\*\shellex\ContextMenuHandlers\MoveToNamedFolder`
+- the context-menu handler on `HKEY_CURRENT_USER\Software\Classes\*\shellex\ContextMenuHandlers\Folderize`
 - the shell class `{B7E4C2A1-9D58-4F63-8A70-1C5E6D3F2B90}`
 - an uninstall entry named Folderize
 - a Start menu shortcut named Folderize
@@ -76,32 +76,32 @@ These languages are included:
 
 French, English, Spanish, German, Italian, Portuguese, Brazilian Portuguese, Dutch, Polish, Russian, Ukrainian, Swedish, Danish, Norwegian, Finnish, Czech, Romanian, Hungarian, Turkish, Greek, Japanese, Korean, Simplified Chinese, Traditional Chinese, and Arabic.
 
-If the Windows language is not in that list, the command and the windows are in English. There is no language picker. Install records `Language` as `auto` under `HKEY_CURRENT_USER\Software\MoveToNamedFolder`. The running language always comes from Windows, not from a saved choice.
+If the Windows language is not in that list, the command and the windows are in English. There is no language picker. Install records `Language` as `auto` under `HKEY_CURRENT_USER\Software\Folderize`. The running language always comes from Windows, not from a saved choice.
 
 ## Uninstall
 
 Open Folderize from the Start menu and click **Uninstall**, or run:
 
 ```bat
-"%LOCALAPPDATA%\MoveToNamedFolder\Folderize.exe" --uninstall
+"%LOCALAPPDATA%\Folderize\Folderize.exe" --uninstall
 ```
 
 `--quiet` removes it without asking. This deletes the context-menu handler, the shell class, the uninstall entry, and the Start menu shortcut. Close File Explorer and open it again if the command is still visible.
 
-The program files in `%LOCALAPPDATA%\MoveToNamedFolder` are left in place.
+The program files in `%LOCALAPPDATA%\Folderize` are left in place.
 
 ## Build from source
 
 The build uses the C# compiler that ships with .NET Framework. Visual Studio is not required.
 
-Double-click `Folderize.bat`, or run it from a command prompt. The script compiles a 64-bit `Folderize.exe` and `MoveToNamedFolder.dll` into `%LOCALAPPDATA%\MoveToNamedFolder`, copies the fonts and icons there, and opens the installer.
+Double-click `Folderize.bat`, or run it from a command prompt. The script compiles a 64-bit `Folderize.exe` and `Folderize.dll` into `%LOCALAPPDATA%\Folderize`, copies the fonts and icons there, and opens the installer.
 
-The compiler is `csc.exe` for C# 5. The project stays in that language: no string interpolation, no `nameof`, no null-conditional operators, and no expression-bodied members. `Strings.cs` and `MoveToNamedFolder.cs` are UTF-8 with a byte order mark.
+The compiler is `csc.exe` for C# 5. The project stays in that language: no string interpolation, no `nameof`, no null-conditional operators, and no expression-bodied members. `Strings.cs` and `Folderize.cs` are UTF-8 with a byte order mark.
 
 To check the move rules and the shipped text without opening a window:
 
 ```bat
-"%LOCALAPPDATA%\MoveToNamedFolder\Folderize.exe" --selftest
+"%LOCALAPPDATA%\Folderize\Folderize.exe" --selftest
 ```
 
 A good run prints `PASS`.
@@ -113,7 +113,7 @@ A good run prints `PASS`.
 | Path | Purpose |
 | --- | --- |
 | `Folderize.bat` | Compiles and installs for the current user |
-| `MoveToNamedFolder.cs` | The shell command, the mover, and the windows |
+| `Folderize.cs` | The shell command, the mover, and the windows |
 | `Strings.cs` | The text for every shipped language |
 | `app.manifest` | Per-monitor DPI awareness and `asInvoker` |
 | `icon.ico`, `icon.png` | The Folderize icon |

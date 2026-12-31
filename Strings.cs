@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.Win32;
 
-namespace MoveToNamedFolder
+namespace Folderize
 {
     internal static class Lang
     {
@@ -100,7 +100,7 @@ namespace MoveToNamedFolder
         {
             try
             {
-                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\MoveToNamedFolder"))
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Folderize"))
                 {
                     if (k == null) return "auto";
                     string v = k.GetValue("Language") as string;
@@ -116,7 +116,7 @@ namespace MoveToNamedFolder
 
         public static void WritePreference(string code)
         {
-            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\MoveToNamedFolder"))
+            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Folderize"))
             {
                 k.SetValue("Language", string.IsNullOrEmpty(code) ? "auto" : code);
             }

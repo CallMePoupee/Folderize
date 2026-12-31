@@ -20,7 +20,7 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Folderize")]
 [assembly: ComVisible(false)]
 
-namespace MoveToNamedFolder
+namespace Folderize
 {
     [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214e8-0000-0000-c000-000000000046")]
     internal interface IShellExtInit
@@ -1592,29 +1592,36 @@ namespace MoveToNamedFolder
 
         public static string InstallDir
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MoveToNamedFolder"); }
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Folderize"); }
         }
 
         public static string InstalledDll()
         {
+            string saved = SavedDll(@"Software\Folderize");
+            if (!string.IsNullOrEmpty(saved)) return saved;
+            saved = SavedDll(@"Software\MoveToNamedFolder");
+            if (!string.IsNullOrEmpty(saved)) return saved;
+            return Path.Combine(InstallDir, "Folderize.dll");
+        }
+
+        static string SavedDll(string keyPath)
+        {
             try
             {
-                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\MoveToNamedFolder"))
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(keyPath))
                 {
-                    if (k != null)
-                    {
-                        string saved = k.GetValue("Dll") as string;
-                        if (!string.IsNullOrEmpty(saved) && File.Exists(saved)) return saved;
-                    }
+                    if (k == null) return null;
+                    string saved = k.GetValue("Dll") as string;
+                    if (!string.IsNullOrEmpty(saved) && File.Exists(saved)) return saved;
                 }
             }
             catch { }
-            return Path.Combine(InstallDir, "MoveToNamedFolder.dll");
+            return null;
         }
 
         public static bool IsInstalled()
         {
-            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\*\shellex\ContextMenuHandlers\MoveToNamedFolder"))
+            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\*\shellex\ContextMenuHandlers\Folderize"))
             {
                 if (k == null) return false;
                 string v = k.GetValue("") as string;
@@ -1630,12 +1637,12 @@ namespace MoveToNamedFolder
             string asm = dllName.FullName;
             string version = dllName.Version.ToString();
             string codeBase = new Uri(dllPath).AbsoluteUri;
-            string className = "MoveToNamedFolder.ShellExtension";
+            string className = "Folderize.ShellExtension";
             try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\CLSID\" + Clsid, false); }
             catch { }
             using (RegistryKey cls = Registry.CurrentUser.CreateSubKey(@"Software\Classes\CLSID\" + Clsid))
             {
-                cls.SetValue("", "MoveToNamedFolder");
+                cls.SetValue("", "Folderize");
                 using (RegistryKey inproc = cls.CreateSubKey("InprocServer32"))
                 {
                     inproc.SetValue("", "mscoree.dll");
@@ -1653,18 +1660,18 @@ namespace MoveToNamedFolder
                     }
                 }
             }
-            using (RegistryKey handler = Registry.CurrentUser.CreateSubKey(@"Software\Classes\*\shellex\ContextMenuHandlers\MoveToNamedFolder"))
+            using (RegistryKey handler = Registry.CurrentUser.CreateSubKey(@"Software\Classes\*\shellex\ContextMenuHandlers\Folderize"))
             {
                 handler.SetValue("", Clsid);
             }
             using (RegistryKey approved = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved"))
             {
-                approved.SetValue(Clsid, "MoveToNamedFolder");
+                approved.SetValue(Clsid, "Folderize");
             }
             string exe = Assembly.GetExecutingAssembly().Location;
             if (string.IsNullOrEmpty(exe) || !exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(exe))
                 exe = Path.Combine(Path.GetDirectoryName(dllPath), "Folderize.exe");
-            using (RegistryKey uninstall = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MoveToNamedFolder"))
+            using (RegistryKey uninstall = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Folderize"))
             {
                 uninstall.SetValue("DisplayName", Lang.T("installTitle"));
                 uninstall.SetValue("UninstallString", "\"" + exe + "\" --uninstall");
@@ -1673,18 +1680,30 @@ namespace MoveToNamedFolder
                 uninstall.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             }
             WriteShortcut(exe, dllPath);
-            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\MoveToNamedFolder"))
+            using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Folderize"))
             {
                 k.SetValue("Dll", dllPath);
                 k.SetValue("Exe", exe);
                 k.SetValue("Language", "auto");
             }
+            RemoveLegacy();
             Native.SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        static void RemoveLegacy()
+        {
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\*\shellex\ContextMenuHandlers\MoveToNamedFolder", false); }
+            catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MoveToNamedFolder", false); }
+            catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\MoveToNamedFolder", false); }
+            catch { }
         }
 
         public static void Uninstall()
         {
-            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\*\shellex\ContextMenuHandlers\MoveToNamedFolder", false); }
+            RemoveLegacy();
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\*\shellex\ContextMenuHandlers\Folderize", false); }
             catch { }
             try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\CLSID\" + Clsid, false); }
             catch { }
@@ -1696,7 +1715,7 @@ namespace MoveToNamedFolder
                 }
             }
             catch { }
-            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MoveToNamedFolder", false); }
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Folderize", false); }
             catch { }
             RemoveShortcut();
             Native.SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
@@ -1712,7 +1731,7 @@ namespace MoveToNamedFolder
         {
             try
             {
-                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\MoveToNamedFolder"))
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Folderize"))
                 {
                     if (k != null)
                     {
@@ -1751,7 +1770,7 @@ namespace MoveToNamedFolder
                 t.InvokeMember("Description", BindingFlags.SetProperty, null, lnk, new object[] { Lang.T("installTitle") });
                 t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, lnk, new object[] { exe + ",0" });
                 t.InvokeMember("Save", BindingFlags.InvokeMethod, null, lnk, null);
-                using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\MoveToNamedFolder"))
+                using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Folderize"))
                 {
                     k.SetValue("Shortcut", path);
                     k.SetValue("Dll", dllPath);
